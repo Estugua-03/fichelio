@@ -1,0 +1,8 @@
+Verification documentaire reelle — 7 novembre 2026
+Commande : controle Node des liens relatifs, blocs de code et archive enseignant.
+Code de sortie : 0
+
+PASS: 40 local links and images exist.
+PASS: Markdown code fences are balanced.
+PASS: teacher README content matches the README on main.
+No real .env file was read.
