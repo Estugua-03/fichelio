@@ -1,152 +1,79 @@
-# Guitar Practice Cloud — TP1, TP2 et TP3
+<img src="frontend-starter/public/logo-fichelio.svg" width="190" alt="Fichélio">
 
-Application de gestion d'une bibliothèque audio réalisée en M1 MIAGE : création de compte,
-profil utilisateur, import de morceaux, lecture et suppression de ses pistes.
-Le frontend Angular communique avec l'API Express/Mongoose fournie pour les TP.
+# Fichélio
 
-**Auteur :** [Estugua-03](https://github.com/Estugua-03) · **Contexte :** programmation web, Angular.
+Fichélio est une bibliothèque collaborative réalisée en Master 1 MIAGE pour le TP4 de programmation web. Les étudiants y trouvent des cours, des fiches et des annales. Ils peuvent aussi classer leurs propres fichiers et choisir les personnes avec qui les partager.
 
-Le guide fourni par l'enseignant est conservé sans modification dans
-[README_ENSEIGNANT.md](README_ENSEIGNANT.md). Le présent README décrit le travail réalisé.
+- **Explorer sans compte**. Recherchez les publications par titre, description ou mot-clé. Filtrez par matière et par type, puis partagez l’URL des résultats.
+- **Organiser sa bibliothèque**. Déposez un fichier, suivez l’envoi, puis modifiez son classement et sa visibilité. Consultez les PDF et les images compatibles ou téléchargez le fichier.
+- **Partager avec ses amis**. Envoyez et gérez les invitations, choisissez les bénéficiaires d’un document privé et retirez leurs accès à tout moment. L’accueil montre l’activité que votre compte peut consulter.
 
-## Fonctionnalités
+![Accueil de Fichélio sur ordinateur, avec les publications fictives de démonstration](evidence/accueil-ordinateur.png)
 
-| TP | Fonctionnalités réalisées |
-|---|---|
-| **TP1 — Comptes et profil** | Inscription, connexion, déconnexion, formulaires validés, chargement et modification du profil, retour au login sur un `401` protégé. |
-| **TP2 — Bibliothèque audio** | Pagination serveur, import multipart, validation MIME/taille, cards responsives, lecture authentifiée par Blob/ObjectURL et nettoyage des URLs. |
-| **TP3 — Fiabilisation** | Suppression avec confirmation et SnackBar, rafraîchissement de la liste, progression d'upload, blocage des doubles envois et tests frontend isolés. |
+[Accueil mobile](evidence/accueil-mobile.png) · [Navigation mobile](evidence/menu-mobile.png) · [Exploration](evidence/explorer.png) · [Espace connecté](evidence/accueil-connecte.png) · [Partage privé](evidence/partage-prive.png)
 
-Formats acceptés : **MP3, WAV, OGG et M4A**, avec un type MIME reconnu et une limite de **25 × 1024² octets** par fichier.
-Le backend et le contrat HTTP fournis ont été conservés pour ces missions.
+## Lancer en local
 
-## Aperçu de l'application
+Prévoyez **Node.js 24.15+**, npm et MongoDB. Le projet a été vérifié avec Node.js 24.21, npm 11.19 et MongoDB Community 8.0.17. Sous PowerShell, utilisez `npm.cmd` si la politique d’exécution bloque `npm.ps1`. [Installation de MongoDB Community sous Windows](https://www.mongodb.com/docs/v8.0/tutorial/install-mongodb-on-windows-zip/)
 
-<details>
-<summary>Afficher la bibliothèque et le lecteur audio</summary>
+Clonez le dépôt et ouvrez sa racine.
 
-<img src="evidence/tp2/player.png" alt="Bibliothèque paginée avec formulaire d'import et lecteur audio du morceau courant" width="720">
-
-Capture réelle du TP2, le 2 octobre 2026. Les actions de suppression et la progression ajoutées au TP3 sont visibles dans [les preuves TP3](evidence/tp3/).
-</details>
-
-## Installer et lancer
-
-### Prérequis
-
-- **Node.js 24, à partir de 24.15.0**, et npm ; environnement utilisé : Node **24.21.0**, npm **11.19.0**.
-- Git et un navigateur récent.
-- Une base **MongoDB Atlas** configurée : utilisateur de base et adresse IP autorisée, selon [ATLAS_SETUP.md](ATLAS_SETUP.md).
-- Sous PowerShell, utiliser `npm.cmd` à la place de `npm` si l'exécution de `npm.ps1` est bloquée.
-
-Cloner le dépôt et se placer à sa racine :
-
-```bash
-git clone https://github.com/Estugua-03/AngularM1_Miage_2026_2027_TP123.git
-cd AngularM1_Miage_2026_2027_TP123
+```sh
+git clone https://github.com/Estugua-03/fichelio.git
+cd fichelio
 ```
 
-### 1. Backend — premier terminal
+1. Dans un premier terminal, depuis la racine du projet, installez l’API.
 
-```bash
-cd backend
-npm ci
-```
+   ```sh
+   cd backend
+   npm ci
+   ```
 
-Au premier lancement, créer `backend/.env` en copiant [backend/.env.example](backend/.env.example),
-sans écraser un éventuel fichier local existant, puis renseigner :
+   Créez `backend/.env` à partir de [l’exemple](backend/.env.example). Renseignez `MONGODB_URI` et générez une valeur privée pour `JWT_SECRET`, par exemple avec `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` dans votre terminal local. L’API utilise la base `fichelio` et le dossier `backend/data/uploads/`. Le mode `FICHELIO_DEMO=1` utilise `fichelio_demo` et `backend/data/demo-uploads/`. Si vous utilisez Atlas, donnez à l’utilisateur MongoDB accès aux bases que vous utilisez.
 
-| Variable | Valeur à configurer localement |
-|---|---|
-| `MONGODB_URI` | URI de votre base Atlas, avec son nom de base et vos identifiants. |
-| `JWT_SECRET` | Secret local long et aléatoire, réservé au backend. |
-| `PORT` | `3000` par défaut. |
+   ```sh
+   npm start
+   ```
 
-Ce fichier reste local : aucune URI privée, aucun secret ni JWT ne doit être partagé ou ajouté à Git.
+   La route [de santé locale](http://127.0.0.1:3000/api/health) indique que l’API répond une fois MongoDB connecté.
 
-Depuis le même terminal, démarrer l'API :
+2. Dans un second terminal, depuis la racine du projet, démarrez Angular.
 
-```bash
-npm start
-```
+   ```sh
+   cd frontend-starter
+   npm ci
+   npm start
+   ```
 
-Vérifier [http://localhost:3000/api/health](http://localhost:3000/api/health) : réponse attendue `{"status":"ok"}`.
-Le démarrage de `server.js` attend la connexion MongoDB ; vérifier aussi les collections dans Atlas.
+   Ouvrez [Fichélio en local](http://127.0.0.1:4200). Le proxy transmet `/api` à l’API sur le port 3000. Si vous changez le port de l’API, ajustez [le proxy](frontend-starter/proxy.conf.json). Créez un compte depuis l’application pour commencer.
 
-### 2. Frontend — second terminal, depuis la racine du dépôt
+## Tester et présenter
 
-```bash
-cd frontend-starter
-npm ci
-npm start
-```
+| Dossier | Commande | Préparation |
+| --- | --- | --- |
+| `backend/` | `npm test` | Tests unitaires Node.js sans MongoDB. |
+| `backend/` | `npm run test:integration` | MongoDB accessible sur 27017 ou via `FICHELIO_TEST_MONGO_URI`. La suite crée et supprime sa propre base `fichelio_test_<id>`. |
+| `frontend-starter/` | `npm test` | Tests unitaires Angular et HTTP simulé. |
+| `frontend-starter/` | `npm run build` | Produit `dist/fichelio/`. |
+| `frontend-starter/` | `npm run test:browser` | Chrome, Angular et API en mode `FICHELIO_DEMO=1`. |
 
-Ouvrir [http://localhost:4200](http://localhost:4200).
-Le [proxy Angular](frontend-starter/proxy.conf.json) redirige `/api` vers `http://localhost:3000` ;
-adapter sa cible si le port backend est changé.
+Le [guide de démonstration](docs/DEMONSTRATION.md) décrit le parcours Alice, Bob et Charlie, et les vérifications manuelles. Les documents joints dans [demo/](demo/) sont fictifs. Le [rapport](REPORT.md) contient les résultats observés et les limites.
 
-**Compte de démonstration local fourni :** `demo@example.com` / `Demo1234!`.
-Il est créé par le backend s'il n'existe pas encore. Une nouvelle inscription est également possible.
-Deux MP3 de test sont disponibles dans [fichiers-audio-de-test/](frontend-starter/fichiers-audio-de-test/).
+## Architecture et formats
 
-## Tests et build
+Les composants Angular utilisent des Reactive Forms et des Signals. Les services appellent l’API Express via `HttpClient`. Le serveur contrôle les droits, valide les données et écrit les métadonnées via Mongoose. Les fichiers restent dans un dossier privé du serveur et passent par une route contrôlée à chaque téléchargement. Le [contrat HTTP](API_CONTRACT.md) décrit les routes et le [modèle de données](docs/DONNEES.md) explique les index et les règles de cohérence.
 
-Ces commandes s'exécutent indépendamment, depuis les dossiers indiqués.
-Les tests frontend utilisent des réponses HTTP simulées ; les deux tests backend existants portent sur la santé de l'API et les schémas.
-**Aucun backend applicatif démarré ni MongoDB ne sont nécessaires pour ces tests.**
+Chaque fichier peut peser jusqu’à **20 Mio**. PDF, PNG, JPEG et WebP disposent d’un aperçu. DOCX, XLSX et PPTX sont téléchargeables. Le navigateur vérifie la taille, l’extension et le nom dès la sélection. Le serveur vérifie en plus la signature du contenu ou la structure Office. Un appareil peut conserver une copie déjà téléchargée après révocation.
 
-| Dossier | Commande | Résultat vérifié le 7 novembre 2026 |
-|---|---|---|
-| `frontend-starter/` | `npm test` | 22 tests réussis dans 5 fichiers — [sortie](evidence/readme-review/frontend-tests.txt). |
-| `frontend-starter/` | `npm run build` | Build réussi — [sortie](evidence/readme-review/frontend-build.txt). |
-| `backend/` | `npm test` | 2 tests réussis — [sortie](evidence/readme-review/backend-tests.txt). |
+Cette version universitaire utilise une instance d’API par dossier de stockage. La recherche par sous-chaîne est adaptée à une bibliothèque de taille modeste. Le projet ne comporte pas de scanner antivirus, de messagerie, de groupes ou de notifications en temps réel.
 
-Les tests vérifient notamment les méthodes/URLs HTTP, paramètres de pagination, headers d'authentification,
-multipart, erreurs, suppression, progression et révocation des ObjectURLs.
+## Branches et rendu
 
-Des [scénarios Playwright](frontend-starter/browser-tests/) complètent ces tests avec Chrome et l'API réelle.
-Ils nécessitent les deux serveurs, MongoDB, Chrome et la préparation des données décrite dans
-[le guide de vérification](docs/VERIFICATIONS_MANUELLES.md). Certaines étapes dépendent de pistes créées dans les TP précédents.
-Les preuves navigateur conservées datent du **2 octobre 2026** ; ces scénarios n'ont pas été rejoués pour la mise à jour du README.
+`dev` accueille les commits de développement. `main` contient la version de référence à relire. Le tag de rendu sera créé après validation par l’étudiant. [Dépôt public Fichélio](https://github.com/Estugua-03/fichelio)
 
-## Architecture et organisation
+## Attribution et licence
 
-```text
-Composant Angular → Service Angular → HttpClient → API Express → Mongoose → MongoDB
-```
+Le projet dérive du tag `version-finale` de Guitar Practice Cloud. L’historique conserve les contributions de **micbuffa** pour le prototype enseignant et d’**Estugua-03** pour les TP1 à TP3. Les sources et le matériel hérités gardent leurs conditions d’origine. La licence MIT couvre les éléments originaux explicitement listés dans [LICENSE](LICENSE). [Dépôt des TP1 à TP3](https://github.com/Estugua-03/AngularM1_Miage_2026_2027_TP123)
 
-Angular utilise des composants standalone, `inject()`, des Reactive Forms, des Signals et `@if`/`@for`/`@empty`.
-L'intercepteur ajoute le JWT aux routes privées de l'API ; le backend vérifie l'identité et la propriété des pistes.
-MongoDB stocke les utilisateurs et métadonnées. Les octets audio restent sur le disque du serveur.
-La lecture récupère un Blob authentifié, crée une ObjectURL locale puis la révoque au remplacement ou à la sortie de la page.
-
-| Emplacement | Contenu |
-|---|---|
-| [frontend-starter/](frontend-starter/) | Pages, services, modèles, guard/intercepteur, tests Angular et scénarios navigateur. |
-| [backend/](backend/) | API Express, modèles Mongoose, réception/lecture des fichiers et tests fournis. |
-| [docs/](docs/) | Schémas des flux, checklist, vérifications manuelles et préparation de l'oral. |
-| [evidence/](evidence/) | Sorties de commandes, captures de l'application et relevés HTTP expurgés. |
-
-## Branches du rendu
-
-| Branche | Rôle |
-|---|---|
-| `original` | Version enseignant intacte, commit `3d1080c`. |
-| `TP1` | Snapshot du TP1, commit `290b686`. |
-| `TP1+2` | Snapshot des TP1 et TP2, commit `056e374`. |
-| `TP1+2+3` | Snapshot des trois TP, commit `1f91eb3`. |
-| `main` | Branche de rendu des trois TP et de leur documentation. |
-| `AllTP+Readme` | Branche de préparation de cette nouvelle présentation du dépôt. |
-
-## Documents et vérifications restantes
-
-- [Rapport d'usage de l'IA](RAPPORT_IA_MODELE.md) : prompts, fichiers modifiés, erreurs, vérifications et preuves.
-- [Checklist des exigences](docs/CHECKLIST_TP.md) et [contrat HTTP](API_CONTRACT.md).
-- Flux détaillés : [connexion et profil](docs/FLUX_LOGIN.md), [bibliothèque et audio](docs/FLUX_AUDIO.md), [suppression et progression](docs/FLUX_TP3.md).
-- Sujets : [TP1](SUJET_ETUDIANT_TP1.md), [TP2](SUJET_ETUDIANT_TP2.md), [TP3](SUJET_ETUDIANT_TP3.md).
-- [Guide enseignant conservé](README_ENSEIGNANT.md), [conseils sur l'usage de l'IA](CONSEILS_POUR_UTIISER_ASSISTANT_AI.md) et [questions d'oral](docs/ORAL_TP.md).
-
-Les captures Network présentes sont des relevés de requêtes réelles collectés par Playwright.
-L'expiration naturelle après deux heures, l'inspection Atlas, les essais de fichiers réels WAV/OGG/M4A
-et d'éventuelles captures DevTools restent à reproduire personnellement selon [le guide manuel](docs/VERIFICATIONS_MANUELLES.md).
-La restitution personnelle du rapport doit être complétée par les étudiants.
+Le nom Fichélio a fait l’objet d’une première recherche exploratoire signalée par l’étudiant. Une recherche exhaustive de marques reste à faire si le projet dépasse le cadre du TP.

@@ -1,0 +1,88 @@
+Vérifications Fichélio du 1er décembre 2026
+Node.js v24.21.0 · npm 11.19.0 · MongoDB Community v8.0.17
+Les sorties ont été abrégées pour écarter les chemins personnels et les détails de compilation.
+
+API · npm test, npm run test:integration et node --check
+> fichelio-api@1.0.0 test
+> node --test test/*.test.js
+
+✔ validation des métadonnées et préparation de la recherche (1.4204ms)
+✔ recherche littérale publique, filtres, tri et pagination bornée (0.3267ms)
+✔ règles communes des accès privés et projection minimale d'un étudiant (0.2001ms)
+✔ l'identité de la paire est unique et les trois conflits sont distincts (0.1414ms)
+✔ l'authentification distingue visiteur, JWT valable et expiration (2.3219ms)
+✔ le modèle conserve le nom et hache le mot de passe sans MongoDB (166.4938ms)
+✔ contrôle des noms, signatures et taille indépendamment du MIME annoncé (0.9308ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 782.1135
+
+> fichelio-api@1.0.0 test:integration
+> node --test test/integration.mjs
+
+✔ comptes réels, validation, profil et session expirée (442.6203ms)
+✔ exploration publique, recherche et téléchargement de la fiche Angular (55.8881ms)
+✔ Multer, validation de contenu et nettoyage après rejet (84.9975ms)
+✔ invitations atomiques, refus, annulation et cas limites (35.0869ms)
+✔ partage, révocation, visibilité, retrait d'ami et réamitié (170.4108ms)
+✔ reprise d’une suppression et nettoyage des accès orphelins au démarrage (24.9299ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1513.5771
+Syntaxe JavaScript vérifiée.
+
+Angular · npm test, npm run build et npm run test:browser
+> fichelio-web@1.0.0 test
+> ng test --watch=false
+
+> Building...
+√ Building...
+Application bundle generation complete. [1.775 seconds] - 2026-12-01T14:38:53.148Z
+
+
+
+
+ Test Files  8 passed (8)
+      Tests  16 passed (16)
+   Start at  15:38:53
+   Duration  2.29s (transform 700ms, setup 3.47s, import 1.48s, tests 589ms, environment 10.66s)
+
+
+> fichelio-web@1.0.0 build
+> ng build
+
+> Building...
+√ Building...
+
+                    | Initial total   | 304.93 kB |                82.91 kB
+
+
+Application bundle generation complete. [2.820 seconds] - 2026-12-01T14:39:00.302Z
+
+
+
+> fichelio-web@1.0.0 test:browser
+> playwright test
+
+
+Running 1 test using 1 worker
+
+  ok 1 browser-tests\fichelio.spec.ts:50:5 › bibliothèque publique, invitations, partage et révocation sur Chrome (6.4s)
+
+  1 passed (7.2s)
+
+Installation backend · npm ci
+added 115 packages in 3s
+
+Installation frontend · npm ci
+added 368 packages in 13s

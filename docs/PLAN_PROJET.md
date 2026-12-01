@@ -28,3 +28,7 @@ MongoDB sert la base dédiée `fichelio`. Un utilisateur a un nom public et des 
 | 6. Rendu | Tests, build, vérifications visuelles quand disponibles, contrat, rapport, scénario de démo et préparation Git. |
 
 L'API et les contrats sont posés avant les écrans qui en dépendent. Les résultats observés sont consignés dans [le rapport](../REPORT.md).
+
+## 5. Bilan du rendu
+
+MongoDB a été lancé sur une instance isolée et les parcours ont été rejoués dans Chrome sur des données fictives. L'étudiant a confirmé la publication sur son compte. Le dépôt GitHub dédié, créé pendant le travail, est public et distinct du prototype. Le développement se poursuit sur `dev` et `main` contient la version à relire. Le tag de rendu attend la validation explicite de l'étudiant. [Dépôt Fichélio](https://github.com/Estugua-03/fichelio)
