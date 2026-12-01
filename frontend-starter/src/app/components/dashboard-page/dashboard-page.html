@@ -1,0 +1,51 @@
+<div class="page-wrap dashboard">
+  <header class="dashboard-hero">
+    <div><p class="eyebrow">Votre espace étudiant</p>
+      <h1>{{ auth.currentUser() ? 'Bonjour, ' + auth.currentUser()?.name : 'Bienvenue' }}</h1>
+      <p>Retrouvez vos documents et les ressources récemment publiées par les étudiants.</p>
+    </div>
+    <a class="button primary" routerLink="/deposer"><fl-icon name="plus" /> Déposer une ressource</a>
+  </header>
+  <section class="dashboard-section">
+    <div class="section-head"><h2>Dernières publications</h2><a class="text-link" routerLink="/explorer">Tout explorer <fl-icon name="arrow" /></a></div>
+    @if (recent.pending()) { <p class="empty-state" role="status">Chargement des publications…</p> }
+    @else if (recent.error()) { <div class="empty-state"><p role="alert">{{ recent.error() }}</p><button class="button secondary small" (click)="loadRecent()">Réessayer</button></div> }
+    @else if (recent.value(); as list) {
+      @if (list.items.length) { <div class="resource-grid">@for (item of list.items; track item.id) { <fl-resource-card [resource]="item" /> }</div> }
+      @else { <p class="empty-state">Il n’y a pas encore de publication publique.</p> }
+    }
+  </section>
+  <div class="dashboard-columns">
+    <section class="panel">
+      <div class="section-head"><h2><fl-icon name="clock" /> Activité des amis</h2></div>
+      @if (activity.pending()) { <p role="status">Chargement de l’activité…</p> }
+      @else if (activity.error()) { <p role="alert">{{ activity.error() }}</p><button class="button secondary small" (click)="loadActivity()">Réessayer</button> }
+      @else if (activity.value(); as list) {
+        <ul class="clean-list">
+          @for (event of list.items; track event.id) {
+            <li class="list-row">
+              <span class="icon-box small"><fl-icon [name]="event.kind === 'share' ? 'lock' : 'globe'" /></span>
+              <div><p>{{ event.owner.name }} {{ event.kind === 'share' ? 'vous a partagé' : 'a publié' }}</p>
+                <a class="text-link" [routerLink]="['/ressources', event.id]">{{ event.title }}</a>
+                <p class="muted">{{ date(event.at) }}</p>
+              </div>
+            </li>
+          } @empty { <li><p>Aucune activité à afficher sur cette page.</p></li> }
+        </ul>
+        <fl-pager [page]="list.page" [pages]="list.pages" (change)="loadActivity($event)" />
+      }
+    </section>
+    <section class="panel">
+      <div class="section-head"><h2><fl-icon name="people" /> Invitations</h2></div>
+      @if (incoming.pending()) { <p role="status">Chargement des invitations…</p> }
+      @else if (incoming.error()) { <p role="alert">{{ incoming.error() }}</p><button class="button secondary small" (click)="loadInvites()">Réessayer</button> }
+      @else if (incoming.value(); as list) {
+        @if (list.total) {
+          <p>{{ list.total }} {{ list.total === 1 ? 'invitation reçue' : 'invitations reçues' }}</p>
+          <ul class="clean-list">@for (invite of list.items; track invite.id) { <li class="list-row">{{ invite.person.name }}</li> }</ul>
+        } @else { <p>Aucune invitation en attente.</p> }
+      }
+      <a class="text-link" routerLink="/amis" [queryParams]="{vue:'recues'}">Gérer les invitations <fl-icon name="arrow" /></a>
+    </section>
+  </div>
+</div>

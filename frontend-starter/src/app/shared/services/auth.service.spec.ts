@@ -35,7 +35,7 @@ describe('Authentification — HTTP simulé, sans API ni MongoDB', () => {
     expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush({ user, token: 'test-only-token' });
     expect(auth.currentUser()).toEqual(user);
-    expect(localStorage.getItem('gpc_token')).toBe('test-only-token');
+    expect(localStorage.getItem('fichelio_token')).toBe('test-only-token');
   });
 
   it('register POST respecte le corps du contrat et accepte 201', () => {
@@ -66,15 +66,15 @@ describe('Authentification — HTTP simulé, sans API ni MongoDB', () => {
     authenticate();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     let status = 0;
-    TestBed.inject(HttpClient).get('/api/tracks/test/audio', { responseType: 'blob' }).subscribe({ error: e => status = e.status });
-    const req = http.expectOne('/api/tracks/test/audio');
+    TestBed.inject(HttpClient).get('/api/resources/test/file', { responseType: 'blob' }).subscribe({ error: e => status = e.status });
+    const req = http.expectOne('/api/resources/test/file');
     expect(req.request.headers.get('Authorization')).toBe('Bearer test-only-token');
     req.flush(new Blob(), { status: 401, statusText: 'Unauthorized' });
     expect(status).toBe(401);
     expect(auth.currentUser()).toBeNull();
     expect(auth.token()).toBeNull();
-    expect(localStorage.getItem('gpc_token')).toBeNull();
-    expect(navigate).toHaveBeenCalledWith('/login');
+    expect(localStorage.getItem('fichelio_token')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith('/login?session=expired');
   });
 
   it('un login refusé reste une erreur de formulaire et ne ferme pas une autre session', () => {
@@ -90,8 +90,8 @@ describe('Authentification — HTTP simulé, sans API ni MongoDB', () => {
 
   it('ne transmet jamais le Bearer à une URL extérieure', () => {
     authenticate();
-    TestBed.inject(HttpClient).get('https://example.test/api/tracks').subscribe();
-    const req = http.expectOne('https://example.test/api/tracks');
+    TestBed.inject(HttpClient).get('https://example.test/api/resources').subscribe();
+    const req = http.expectOne('https://example.test/api/resources');
     expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush({});
   });
@@ -103,6 +103,6 @@ describe('Authentification — HTTP simulé, sans API ni MongoDB', () => {
     expect(TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot))).toBe(true);
     auth.logout();
     expect(auth.currentUser()).toBeNull();
-    expect(localStorage.getItem('gpc_token')).toBeNull();
+    expect(localStorage.getItem('fichelio_token')).toBeNull();
   });
 });

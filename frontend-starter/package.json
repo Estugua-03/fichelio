@@ -1,11 +1,12 @@
 {
-    "name": "gpc-angular-starter",
+    "name": "fichelio-web",
     "version": "1.0.0",
     "private": true,
     "scripts": {
         "start": "ng serve --proxy-config proxy.conf.json",
         "build": "ng build",
-        "test": "ng test --watch=false"
+        "test": "ng test --watch=false",
+        "test:browser": "playwright test"
     },
     "dependencies": {
         "@angular/cdk": "^22.1.0",

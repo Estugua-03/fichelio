@@ -1,20 +1,57 @@
-<header>
-  <div>
-    <b>Guitar Practice Cloud</b>
-    <small>Le cloud qui manque à votre ampli</small>
-  </div>
-  <nav aria-label="Navigation principale">
+<a href="#contenu" class="skip-link">Aller au contenu</a>
+<header class="site-header">
+  <div class="header-inner" [class.connected]="auth.token()">
+    <a [routerLink]="auth.token() ? '/accueil' : '/'" class="brand" aria-label="Fichélio, accueil">
+      <img src="/fichelio.svg" alt="" width="39" height="39"><span>Fichélio</span>
+    </a>
     @if (auth.token()) {
-      <a routerLink="/tracks">Backing tracks</a>
-      <a routerLink="/profile">Profil</a>
-      <button type="button" (click)="logout()">Se déconnecter</button>
+      <form class="header-search" role="search" (submit)="$event.preventDefault(); search(globalSearch.value)">
+        <fl-icon name="search" /><input #globalSearch type="search" aria-label="Recherche rapide" placeholder="Rechercher une ressource" maxlength="100">
+      </form>
+      <div class="account">
+        <button class="account-button" type="button" (click)="account.set(!account())" (keydown.escape)="account.set(false)"
+          [attr.aria-expanded]="account()" aria-controls="account-actions" aria-label="Menu du compte">
+          <span class="avatar">{{ initials() }}</span><span class="account-name">{{ auth.currentUser()?.name ?? 'Mon compte' }}</span><fl-icon name="chevron" />
+        </button>
+        @if (account()) {
+          <div class="account-actions" id="account-actions" (keydown.escape)="account.set(false)">
+            <a routerLink="/profil">Mon profil</a><button type="button" (click)="logout()">Se déconnecter</button>
+          </div>
+        }
+      </div>
+      <button class="mobile-toggle button secondary" type="button" aria-controls="main-nav" [attr.aria-expanded]="menu()"
+        (click)="menu.set(!menu())" aria-label="Navigation principale"><fl-icon [name]="menu() ? 'close' : 'menu'" /></button>
     } @else {
-      <a routerLink="/login">Connexion</a>
-      <a routerLink="/register">Inscription</a>
+      <nav class="public-nav" aria-label="Navigation publique">
+        <a routerLink="/explorer" routerLinkActive="current" ariaCurrentWhenActive="page">Explorer</a>
+        <a routerLink="/login" routerLinkActive="current" ariaCurrentWhenActive="page">Connexion</a>
+        <a routerLink="/inscription" class="button primary small">Créer un compte <fl-icon name="arrow" /></a>
+      </nav>
     }
-  </nav>
+  </div>
 </header>
-
-<main>
-  <router-outlet />
-</main>
+<div [class.workspace]="auth.token()">
+  @if (auth.token()) {
+    <aside class="sidebar" [class.open]="menu()">
+      <nav id="main-nav" aria-label="Navigation principale">
+        @for (link of links; track link.path) {
+          <a [routerLink]="link.path" routerLinkActive="selected" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact:true}">
+            <fl-icon [name]="link.icon" />{{ link.label }}
+          </a>
+        }
+      </nav>
+      <a class="button primary sidebar-add" routerLink="/deposer"><fl-icon name="plus" /> Déposer un fichier</a>
+    </aside>
+  }
+  <main id="contenu" tabindex="-1"><router-outlet /></main>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a routerLink="/" class="brand"><img src="/fichelio.svg" alt="" width="29" height="29"><span>Fichélio</span></a>
+    <span>Bibliothèque étudiante · Projet M1 MIAGE</span>
+    <nav class="footer-links" aria-label="Informations sur le projet">
+      <a routerLink="/projet">À propos du projet</a>
+      <a href="https://github.com/Estugua-03/fichelio">Dépôt GitHub</a>
+    </nav>
+  </div>
+</footer>

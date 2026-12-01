@@ -1,0 +1,60 @@
+<div class="page-wrap">
+  <a class="back-link" [routerLink]="details.value()?.own ? '/mes-ressources' : details.value()?.sharedAt ? '/partages' : '/explorer'"><fl-icon name="left" /> Retour à la bibliothèque</a>
+  @if (details.pending()) { <p class="empty-state" role="status">Chargement de la ressource…</p> }
+  @else if (details.error()) {
+    <section class="empty-state"><span class="icon-box"><fl-icon name="folder" /></span><h1>Ressource indisponible</h1>
+      <p role="alert">{{ details.error() }}</p><button class="button secondary" (click)="load()">Réessayer</button>
+    </section>
+  } @else if (details.value(); as item) {
+    @if (notice()) { <p class="alert success" role="status">{{ notice() }}</p> }
+    <header class="resource-heading panel">
+      <span class="icon-box"><fl-icon name="file" /></span>
+      <div>
+        <p class="eyebrow">{{ item.subject }} <span aria-hidden="true">·</span> {{ item.kind }}</p>
+        <h1>{{ item.title }}</h1>
+        <p>Par {{ item.owner.name }} <span aria-hidden="true">·</span> Déposé le {{ shortDate(item.createdAt) }}</p>
+        <span class="pill"><fl-icon [name]="item.visibility === 'public' ? 'globe' : 'lock'" />{{ item.visibility === 'public' ? 'Public' : 'Privé' }}</span>
+      </div>
+    </header>
+    <div class="resource-layout">
+      <section class="panel">
+        <h2>Fichier</h2>
+        <div class="file-summary"><span class="icon-box small"><fl-icon name="file" /></span><div><strong>{{ item.originalName }}</strong><p>{{ fileType(item) }} · {{ size(item.size) }}</p></div></div>
+        <div class="actions">
+          <button type="button" class="button primary" [disabled]="downloading()" (click)="download(item)"><fl-icon name="download" />{{ downloading() ? 'Téléchargement…' : 'Télécharger' }}</button>
+          @if (item.preview) {
+            @if (preview()) { <button type="button" class="button secondary" (click)="closePreview()">Fermer l’aperçu</button> }
+            @else { <button type="button" class="button secondary" [disabled]="previewing()" (click)="openPreview(item)">{{ previewing() ? 'Chargement…' : 'Afficher l’aperçu' }}</button> }
+          }
+        </div>
+        @if (!item.preview) { <p class="notice">Téléchargez ce document pour l’ouvrir dans une application compatible.</p> }
+        @if (actionError()) { <p class="alert error" role="alert">{{ actionError() }}</p> }
+        @if (previewError()) { <p class="alert error" role="alert">{{ previewError() }}</p> }
+        @if (preview(); as content) {
+          <div class="preview">
+            @if (item.mimeType === 'application/pdf') {
+              <iframe [src]="content.safeUrl" [title]="'Aperçu PDF de ' + item.title"></iframe>
+            } @else {
+              <img [src]="content.url" [alt]="'Aperçu de ' + item.title" (error)="previewFailed()">
+            }
+          </div>
+        }
+      </section>
+      <section class="panel resource-meta"><h2>À propos</h2>
+        @if (item.description) { <p class="description">{{ item.description }}</p> }
+        @if (item.keywords.length) { <ul class="tag-list">@for (word of item.keywords; track word) { <li>{{ word }}</li> }</ul> }
+        <dl><div><dt>Dernière modification</dt><dd>{{ shortDate(item.updatedAt) }}</dd></div>
+          @if (item.sharedAt) { <div><dt>Partagé avec vous</dt><dd>{{ shortDate(item.sharedAt) }}</dd></div> }
+        </dl>
+        @if (item.own) {
+          <div class="actions">
+            <a class="button secondary small" [routerLink]="['/ressources', item.id, 'modifier']">Modifier</a>
+            <button type="button" class="button danger-outline small" (click)="confirmDelete.open()" [disabled]="deleting()">Supprimer</button>
+          </div>
+          <fl-confirm #confirmDelete heading="Supprimer cette ressource ?" body="Le document sera retiré de votre bibliothèque et les accès seront révoqués." action="Supprimer" (confirm)="delete(item)" />
+        }
+      </section>
+    </div>
+    @if (item.own && item.visibility === 'private') { <fl-sharing [resourceId]="item.id" /> }
+  }
+</div>

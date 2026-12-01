@@ -1,24 +1,19 @@
-<section class="card">
-  <h1>Créer un compte</h1>
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <fieldset [disabled]="submitting()">
-      <label>Nom<input formControlName="name" autocomplete="name" aria-describedby="name-help" /></label>
-      <small id="name-help">Au moins 2 caractères hors espaces de début et de fin.</small>
-      @if (form.controls.name.touched && form.controls.name.invalid) {
-        <p class="error" role="alert">Saisissez un nom d'au moins 2 caractères.</p>
-      }
-      <label>Email<input type="email" formControlName="email" autocomplete="email" /></label>
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="error" role="alert">Saisissez une adresse email valide.</p>
-      }
-      <label>Mot de passe<input type="password" formControlName="password" autocomplete="new-password" aria-describedby="password-help" /></label>
-      <small id="password-help">Au moins 8 caractères.</small>
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="error" role="alert">Le mot de passe doit contenir au moins 8 caractères.</p>
-      }
-      <button type="submit" [disabled]="submitting()">{{ submitting() ? 'En cours…' : 'Créer mon compte' }}</button>
-    </fieldset>
-  </form>
-  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-  <p><a routerLink="/login">Déjà inscrit ?</a></p>
-</section>
+<div class="page-wrap auth-wrap">
+  <section class="panel auth-panel">
+    <img src="/fichelio.svg" width="48" height="48" alt="">
+    <h1>Créer un compte</h1><p>Organisez vos ressources et partagez-les avec vos camarades.</p>
+    <form class="edit-form" [formGroup]="form" (ngSubmit)="submit()">
+      <label>Nom public<input autocomplete="name" formControlName="name" maxlength="80" required>
+        <span class="field-hint">Ce nom apparaît lorsque les étudiants vous recherchent.</span></label>
+      @if (form.controls.name.touched && form.controls.name.invalid) { <p class="field-error">Saisissez un nom de 2 à 80 caractères.</p> }
+      <label>Adresse e-mail<input type="email" autocomplete="email" formControlName="email" maxlength="254" required></label>
+      @if (form.controls.email.touched && form.controls.email.invalid) { <p class="field-error">Saisissez une adresse e-mail valide.</p> }
+      <label>Mot de passe<input type="password" autocomplete="new-password" formControlName="password" required>
+        <span class="field-hint">Au moins 8 caractères et au plus 72 octets.</span></label>
+      @if (form.controls.password.touched && form.controls.password.invalid) { <p class="field-error">Vérifiez la longueur du mot de passe.</p> }
+      @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+      <button type="submit" class="button primary" [disabled]="submitting()">{{ submitting() ? 'Création…' : 'Créer mon compte' }}</button>
+    </form>
+    <p class="auth-switch">Vous avez déjà un compte ? <a class="text-link" routerLink="/login">Se connecter</a></p>
+  </section>
+</div>

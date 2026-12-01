@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../shared/services/auth.service';
 import { httpErrorMessage } from '../../shared/utils/http-error-message';
@@ -15,6 +15,7 @@ export class LoginPageComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  readonly expired = inject(ActivatedRoute).snapshot.queryParamMap.get('session') === 'expired';
   readonly error = signal('');
   readonly submitting = signal(false);
   readonly form = new FormGroup({
@@ -37,7 +38,7 @@ export class LoginPageComponent {
     ).subscribe({
       next: () => {
         this.form.controls.password.reset();
-        void this.router.navigateByUrl('/tracks');
+        void this.router.navigateByUrl('/accueil');
       },
       error: (error: unknown) => this.error.set(httpErrorMessage(error, 'Connexion impossible.')),
     });

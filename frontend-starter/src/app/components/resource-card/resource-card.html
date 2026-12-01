@@ -1,0 +1,22 @@
+@let item = resource();
+<article class="resource-card">
+  <div class="resource-top">
+    <span class="icon-box" [class.tint-peach]="item.kind === 'Annale'" [class.tint-blue]="item.kind === 'Cours'">
+      <fl-icon name="file" />
+    </span>
+    <span class="pill">
+      <fl-icon [name]="item.visibility === 'public' ? 'globe' : 'lock'" />
+      {{ item.visibility === 'public' ? 'Public' : 'Privé' }}
+    </span>
+  </div>
+  <p class="resource-kind">{{ item.subject }} <span aria-hidden="true">·</span> {{ item.kind }}</p>
+  <h3><a [routerLink]="['/ressources', item.id]">{{ item.title }}</a></h3>
+  @if (item.description) { <p class="resource-description">{{ item.description }}</p> }
+  <div class="resource-foot"><span>{{ item.owner.name }}</span><span>{{ format() }} <span aria-hidden="true">·</span> {{ date() }}</span></div>
+  @if (manage() && item.own) {
+    <div class="actions resource-actions">
+      <a class="button secondary small" [routerLink]="['/ressources', item.id, 'modifier']" [attr.aria-label]="'Modifier ' + item.title">Modifier</a>
+      <button type="button" class="button danger-outline small" (click)="remove.emit(item)" [attr.aria-label]="'Supprimer ' + item.title">Supprimer</button>
+    </div>
+  }
+</article>

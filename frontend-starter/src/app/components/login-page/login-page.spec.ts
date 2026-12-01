@@ -24,6 +24,6 @@ describe('LoginPageComponent', () => {
     req.flush({}, { status: 401, statusText: 'Unauthorized' });
     fixture.detectChanges();
     expect(component.submitting()).toBe(false);
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Authentification refusée');
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Votre session a expiré');
   });
 });

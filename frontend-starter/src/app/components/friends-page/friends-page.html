@@ -1,0 +1,79 @@
+<div class="page-wrap medium">
+  <header class="page-head"><p class="eyebrow">Réseau étudiant</p><h1>Amis</h1>
+    <p>Retrouvez vos camarades et gérez les invitations à rejoindre votre réseau.</p>
+  </header>
+  <nav class="tabs" aria-label="Rubriques des amis">
+    @for (tab of views; track tab.key) {
+      <a routerLink="/amis" [queryParams]="tab.path ? {vue:tab.path} : {}" [class.active]="view() === tab.key" [attr.aria-current]="view() === tab.key ? 'page' : null">{{ tab.label }}</a>
+    }
+  </nav>
+  @if (feedback()) { <p class="alert success" role="status">{{ feedback() }}</p> }
+  @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+  @if (view() === 'search') {
+    <section class="panel">
+      <h2>Rechercher des étudiants</h2>
+      <form class="search-row" (submit)="$event.preventDefault(); submitSearch()">
+        <label class="search-field"><fl-icon name="search" /><span class="sr-only">Nom public</span>
+          <input type="search" [formControl]="searchInput" maxlength="80" placeholder="Saisir un nom public"></label>
+        <button class="button primary" type="submit">Rechercher</button>
+      </form>
+      @if (searchIssue()) { <p class="field-error" role="alert">{{ searchIssue() }}</p> }
+      @if (query()) {
+        @if (searchResults.pending()) { <p role="status">Recherche en cours…</p> }
+        @else if (searchResults.error()) { <p role="alert">{{ searchResults.error() }}</p><button class="button secondary small" (click)="search(1)">Réessayer</button> }
+        @else if (searchResults.value(); as page) {
+          <p class="result-count" role="status">{{ page.total }} {{ page.total === 1 ? 'étudiant trouvé' : 'étudiants trouvés' }}</p>
+          <ul class="clean-list">
+            @for (person of page.items; track person.id) {
+              <li class="list-row"><span class="avatar">{{ initials(person.name) }}</span><strong class="flex-grow">{{ person.name }}</strong>
+                @switch (person.relationship) {
+                  @case ('none') { <button type="button" class="button secondary small" [disabled]="busy()" (click)="invite(person)">Inviter</button> }
+                  @case ('sent') { <span class="pill">Invitation envoyée</span> }
+                  @case ('received') { <a class="text-link" routerLink="/amis" [queryParams]="{vue:'recues'}">Répondre</a> }
+                  @case ('accepted') { <span class="pill"><fl-icon name="check" /> Ami</span> }
+                }
+              </li>
+            } @empty { <li><p>Aucun nom public ne correspond sur cette page.</p></li> }
+          </ul>
+          <fl-pager [page]="page.page" [pages]="page.pages" (change)="search($event)" />
+        }
+      }
+    </section>
+  } @else {
+    <section class="panel">
+      <h2>{{ view() === 'accepted' ? 'Mes amis' : view() === 'received' ? 'Invitations reçues' : 'Invitations envoyées' }}</h2>
+      @if (list.pending()) { <p role="status">Chargement…</p> }
+      @else if (list.error()) { <p role="alert">{{ list.error() }}</p><button class="button secondary small" (click)="load()">Réessayer</button> }
+      @else if (list.value(); as page) {
+        <ul class="clean-list">
+          @for (relation of page.items; track relation.id) {
+            <li class="list-row"><span class="avatar">{{ initials(relation.person.name) }}</span>
+              <div class="flex-grow"><strong>{{ relation.person.name }}</strong>
+                @if (view() !== 'accepted') { <p>{{ date(relation.createdAt) }}</p> }
+              </div>
+              <div class="actions">
+                @switch (view()) {
+                  @case ('accepted') { <button class="button danger-outline small" [disabled]="busy()" (click)="toRemove.set(relation); removeConfirm.open()">Retirer</button> }
+                  @case ('sent') { <button class="button secondary small" [disabled]="busy()" (click)="update(relation, 'cancel')">Annuler l’invitation</button> }
+                  @case ('received') {
+                    <button class="button primary small" [disabled]="busy()" (click)="update(relation, 'accept')">Accepter</button>
+                    <button class="button secondary small" [disabled]="busy()" (click)="update(relation, 'decline')">Refuser</button>
+                  }
+                }
+              </div>
+            </li>
+          } @empty {
+            <li class="list-empty"><span class="icon-box"><fl-icon name="people" /></span>
+              <p>{{ view() === 'accepted' ? 'Aucun ami sur cette page.' : 'Aucune invitation sur cette page.' }}</p>
+              @if (view() === 'accepted' && page.page === 1) {
+                <a class="button secondary small" routerLink="/amis" [queryParams]="{vue:'recherche'}">Rechercher un étudiant</a>
+              }
+            </li>
+          }
+        </ul>
+        <fl-pager [page]="page.page" [pages]="page.pages" (change)="load($event)" />
+      }
+    </section>
+  }
+  <fl-confirm #removeConfirm heading="Retirer cet ami ?" [body]="'Votre amitié avec ' + (toRemove()?.person?.name ?? '') + ' prendra fin. Les accès privés accordés entre vous seront retirés.'" action="Retirer" (confirm)="removeSelected()" />
+</div>

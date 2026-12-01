@@ -1,0 +1,38 @@
+<div class="page-wrap">
+  <header class="page-head">
+    <p class="eyebrow">Bibliothèque publique</p>
+    <h1>Explorer les ressources</h1>
+    <p>Retrouvez les cours, fiches et annales publiés par les étudiants.</p>
+  </header>
+  <form class="panel filter-panel" [formGroup]="form" (ngSubmit)="search()">
+    <div class="search-row">
+      <label class="search-field"><fl-icon name="search" /><span class="sr-only">Rechercher des ressources</span>
+        <input type="search" formControlName="q" maxlength="100" placeholder="Rechercher un titre, une notion ou un mot-clé">
+      </label>
+      <button class="button primary" type="submit">Rechercher</button>
+    </div>
+    <div class="filters">
+      <label>Matière<select formControlName="subject" (change)="search()"><option value="">Toutes les matières</option>@for (item of subjects; track item) { <option [value]="item">{{ item }}</option> }</select></label>
+      <label>Type<select aria-label="Type" formControlName="kind" (change)="search()"><option value="">Tous les types</option>@for (item of kinds; track item) { <option [value]="item">{{ item }}</option> }</select></label>
+      <label>Trier par<select formControlName="sort" (change)="search()"><option value="recent">Plus récentes</option><option value="ancien">Plus anciennes</option></select></label>
+      <button class="button ghost small" type="button" (click)="reset()">Réinitialiser</button>
+    </div>
+  </form>
+  @if (results.pending()) {
+    <p class="empty-state" role="status">Recherche en cours…</p>
+  } @else if (results.error()) {
+    <div class="empty-state"><p role="alert">{{ results.error() }}</p><button type="button" class="button secondary small" (click)="load()">Réessayer</button></div>
+  } @else if (results.value(); as page) {
+    <p role="status" class="result-count">{{ page.total }} {{ page.total === 1 ? 'ressource' : 'ressources' }}</p>
+    @if (page.items.length) {
+      <div class="resource-grid">@for (item of page.items; track item.id) { <fl-resource-card [resource]="item" /> }</div>
+    } @else {
+      <section class="empty-state">
+        <span class="icon-box"><fl-icon name="search" /></span><h2>Aucun résultat sur cette page</h2>
+        <p>Essayez un autre mot-clé ou réinitialisez les filtres.</p>
+        <button type="button" class="button secondary" (click)="reset()">Réinitialiser les filtres</button>
+      </section>
+    }
+    <fl-pager [page]="page.page" [pages]="page.pages" (change)="go($event)" />
+  }
+</div>

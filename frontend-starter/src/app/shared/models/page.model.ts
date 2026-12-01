@@ -1,4 +1,4 @@
-/** Generic paginated response used by the tracks endpoint. */
+/** Contrat commun des listes paginées. */
 export interface Page<T> {
   items: T[];
   page: number;

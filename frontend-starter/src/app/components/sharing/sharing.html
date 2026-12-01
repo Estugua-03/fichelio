@@ -1,0 +1,39 @@
+<section class="panel sharing-panel">
+  <div class="section-head"><div><h2><fl-icon name="lock" /> Partage privé</h2><p>Une copie déjà téléchargée reste sur l’appareil qui l’a reçue.</p></div>
+    <a class="text-link" routerLink="/amis">Voir mes amis <fl-icon name="arrow" /></a>
+  </div>
+  @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+  @if (notice()) { <p class="alert success" role="status">{{ notice() }}</p> }
+  @if (shares.pending() || friends.pending()) { <p role="status">Chargement des accès…</p> }
+  @if (shares.error() || friends.error()) {
+    <p role="alert">{{ shares.error() || friends.error() }}</p><button class="button secondary small" (click)="reload()">Réessayer</button>
+  } @else {
+    <div class="sharing-columns">
+      @if (shares.value(); as list) {
+        <div><h3>Bénéficiaires actuels</h3><ul class="clean-list">
+          @for (share of list; track share.person.id) {
+            <li class="list-row"><span class="avatar">{{ initials(share.person.name) }}</span>
+              <div class="flex-grow"><strong>{{ share.person.name }}</strong><p>{{ date(share.grantedAt) }}</p></div>
+              <button type="button" class="button danger-outline small" [disabled]="saving()" (click)="revoke(share.person.id)">Retirer l’accès</button></li>
+          } @empty { <li><p>Aucun accès accordé.</p></li> }
+        </ul></div>
+      }
+      @if (friends.value(); as list) {
+        <div><h3>Choisir des amis</h3><ul class="clean-list">
+          @for (friend of list.items; track friend.id) {
+            <li><label class="list-row checkbox-row">
+              <input #check type="checkbox" [checked]="selected().has(friend.person.id) || hasShare(friend.person.id)" [disabled]="saving() || !!hasShare(friend.person.id)"
+              (change)="select(friend.person.id, check.checked)"><span>{{ friend.person.name }}</span>
+              @if (hasShare(friend.person.id)) { <small class="muted">Accès actif</small> }
+            </label></li>
+          } @empty { <li><p>Ajoutez un ami pour partager ce document.</p></li> }
+        </ul>
+        <fl-pager [page]="list.page" [pages]="list.pages" (change)="loadFriends($event)" />
+        @if (list.total) { <button type="button" class="button primary small" [disabled]="!selected().size || saving()" (click)="grant()">
+          {{ saving() ? 'Enregistrement…' : 'Accorder l’accès' }} @if (selected().size) { ({{ selected().size }}) }
+        </button> }
+        </div>
+      }
+    </div>
+  }
+</section>

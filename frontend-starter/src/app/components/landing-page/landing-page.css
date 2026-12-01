@@ -1,0 +1,49 @@
+.landing { padding-top: 40px; }
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; min-height: 470px; background: #eaf1e4; border: 1px solid #dfe9d9; border-radius: 30px; overflow: hidden; }
+.hero-copy { padding: clamp(32px, 5vw, 72px); padding-right: 0; z-index: 1; align-self: center; }
+.hero h1 { font-size: clamp(3rem, 5.7vw, 5.25rem); line-height: .96; letter-spacing: -.075em; margin: 22px 0; }
+.hero h1 em { display: block; font-size: .87em; font-weight: inherit; color: #2a6a5a; }
+.hero-copy > p:not(.eyebrow) { max-width: 470px; font-size: clamp(1rem, 1.45vw, 1.15rem); line-height: 1.65; }
+.hero-copy .actions { margin-top: 27px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #3a7d65; display: inline-block; margin-right: 6px; }
+.hero-art { position: relative; overflow: hidden; min-height: 365px; isolation: isolate; }
+.art-grid { position: absolute; inset: 14px; opacity: .7; background-image: linear-gradient(#acbfaa56 1px, transparent 1px), linear-gradient(90deg, #acbfaa56 1px, transparent 1px); background-size: 30px 30px; mask-image: radial-gradient(ellipse at center, #000 12%, transparent 76%); }
+.art-orbit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(81%, 390px); aspect-ratio: 1; border: 1px solid #bdcfb8; border-radius: 50%; }
+.orbit-inner { width: min(65%, 310px); border-style: dashed; }
+.art-sheet { position: absolute; left: 50%; top: 49%; width: min(44%, 190px); aspect-ratio: .79; border-radius: 17px; padding: 18px; border: 1px solid #9db6a4; box-shadow: 0 14px 28px #173a3828; }
+.art-sheet span { display: grid; place-items: center; border-radius: 9px; width: 39px; height: 39px; background: #dcebdd; color: #2f6559; margin-bottom: 20px; }
+.art-sheet i { display: block; width: 80%; height: 5px; background: #b6cabb; border-radius: 10px; margin: 10px 0; }
+.art-sheet i:nth-of-type(2) { width: 100%; }
+.art-sheet i:nth-of-type(3) { width: 62%; }
+.art-sheet b { display: block; width: 29%; height: 11px; background: #cbe8c7; margin-top: 17px; border-radius: 4px; }
+.sheet-back { background: #aed3b6; transform: translate(-27%, -49%) rotate(18deg); }
+.sheet-middle { background: #c6ddca; transform: translate(-62%, -49%) rotate(-18deg); }
+.sheet-front { background: #fffdf6; transform: translate(-49%, -53%) rotate(-4deg); border-color: #b9c9b8; }
+.art-note { position: absolute; display: grid; place-items: center; width: 51px; height: 51px; border-radius: 15px; box-shadow: 0 8px 18px #173a3829; }
+.art-folder { background: #20494b; color: #ddf2d9; top: 23%; left: 69%; transform: rotate(12deg); }
+.art-bookmark { background: #e9b99b; color: #4a423e; bottom: 20%; left: 18%; transform: rotate(-12deg); }
+.art-star { position: absolute; color: #558674; }
+.star-top { top: 23%; left: 20%; }
+.star-bottom { bottom: 18%; right: 20%; --icon-size: 17px; }
+.landing-section { margin-top: clamp(38px, 6vw, 76px); }
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.feature-grid article { background: #f0f3eb; border: 1px solid #e0e7dc; border-radius: 17px; padding: 24px; }
+.feature-grid h3 { margin: 16px 0 6px; }
+.feature-grid p { margin: 0; }
+@media (max-width: 900px) { .hero { min-height: 400px; grid-template-columns: 1.2fr 0.9fr; } .hero-copy { padding-left: 35px; } .hero h1 em { display: inline; font-size: inherit; } }
+@media (max-width: 650px) {
+  .landing { padding-top: 20px; }
+  .hero { grid-template-columns: 1fr; border-radius: 22px; }
+  .hero-copy { padding: 28px 22px 0; }
+  .hero h1 { margin: 15px 0; letter-spacing: -.065em; }
+  .landing-section .section-head { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .hero-art { min-height: 275px; }
+  .art-orbit { width: 242px; }
+  .orbit-inner { width: 195px; }
+  .art-sheet { width: 123px; border-radius: 13px; padding: 12px; }
+  .art-sheet span { width: 27px; height: 27px; margin-bottom: 12px; --icon-size: 16px; }
+  .art-sheet i { height: 4px; margin: 7px 0; }
+  .art-sheet b { height: 7px; margin-top: 11px; }
+  .art-note { width: 36px; height: 36px; border-radius: 10px; --icon-size: 17px; }
+  .feature-grid { grid-template-columns: 1fr; }
+}

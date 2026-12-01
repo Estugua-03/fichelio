@@ -1,0 +1,34 @@
+<div class="page-wrap">
+  <header class="page-head section-head">
+    <div>
+      <p class="eyebrow">Bibliothèque personnelle</p>
+      <h1>{{ view === 'mine' ? 'Mes ressources' : 'Partagés avec moi' }}</h1>
+      <p>{{ view === 'mine' ? 'Retrouvez et gérez les documents que vous avez déposés.' : 'Retrouvez les documents privés que vos amis vous ont partagés.' }}</p>
+    </div>
+    @if (view === 'mine') { <a routerLink="/deposer" class="button primary"><fl-icon name="plus" /> Déposer une ressource</a> }
+  </header>
+  @if (notice()) { <p class="alert success" role="status">{{ notice() }}</p> }
+  @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+  @if (results.pending()) {
+    <p class="empty-state" role="status">Chargement des ressources…</p>
+  } @else if (results.error()) {
+    <div class="empty-state"><p role="alert">{{ results.error() }}</p><button type="button" class="button secondary small" (click)="load()">Réessayer</button></div>
+  } @else if (results.value(); as page) {
+    @if (page.items.length) {
+      <p class="result-count" role="status">{{ page.total }} {{ page.total === 1 ? 'ressource' : 'ressources' }}</p>
+      <div class="resource-grid">@for (item of page.items; track item.id) {
+        <fl-resource-card [resource]="item" [manage]="view === 'mine'" (remove)="selected.set($event); confirmDelete.open()" />
+      }</div>
+    } @else {
+      <section class="empty-state">
+        <span class="icon-box"><fl-icon [name]="view === 'mine' ? 'folder' : 'share'" /></span>
+        <h2>{{ page.page > 1 ? 'Aucune ressource sur cette page' : (view === 'mine' ? 'Aucune ressource déposée' : 'Aucun partage reçu') }}</h2>
+        @if (page.page === 1) {
+          <a class="button secondary" [routerLink]="view === 'mine' ? '/deposer' : '/amis'">{{ view === 'mine' ? 'Déposer un fichier' : 'Voir mes amis' }}</a>
+        }
+      </section>
+    }
+    <fl-pager [page]="page.page" [pages]="page.pages" (change)="go($event)" />
+  }
+  <fl-confirm #confirmDelete heading="Supprimer cette ressource ?" [body]="'Le document « ' + (selected()?.title ?? '') + ' » et ses accès seront retirés.'" action="Supprimer" (confirm)="remove()" />
+</div>

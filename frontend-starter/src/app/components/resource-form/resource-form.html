@@ -1,0 +1,55 @@
+<div class="page-wrap medium">
+  <a class="back-link" [routerLink]="id ? ['/ressources', id] : ['/mes-ressources']"><fl-icon name="left" /> {{ id ? 'Retour à la ressource' : 'Mes ressources' }}</a>
+  <header class="page-head"><p class="eyebrow">Bibliothèque personnelle</p>
+    <h1>{{ id ? 'Modifier la ressource' : 'Déposer une ressource' }}</h1>
+    <p>{{ id ? 'Mettez à jour le classement, la description ou la visibilité.' : 'Ajoutez un fichier, puis décrivez-le pour le retrouver facilement.' }}</p>
+  </header>
+  @if (loading()) { <p class="empty-state" role="status">Chargement du document…</p> }
+  @else if (loadError()) { <div class="empty-state"><p role="alert">{{ loadError() }}</p><button class="button secondary" type="button" (click)="load(id!)">Réessayer</button></div> }
+  @else {
+    <form class="panel edit-form" [formGroup]="form" (ngSubmit)="submit()">
+      @if (id) {
+        @if (previous(); as item) { <div class="file-summary"><span class="icon-box"><fl-icon name="file" /></span><div><strong>{{ item.originalName }}</strong><p>{{ size(item.size) }}</p></div></div> }
+      } @else {
+        <label class="file-field" for="upload"><span class="icon-box"><fl-icon name="upload" /></span><strong>Choisir un fichier</strong>
+          <span id="format-aide">PDF, PNG, JPEG, WebP, DOCX, XLSX ou PPTX · 20 Mio maximum</span>
+          <input #input id="upload" type="file" [accept]="accept" aria-describedby="format-aide" (change)="choose(input.files?.item(0) ?? null)">
+        </label>
+        @if (file(); as selected) { <p class="selected-file">{{ selected.name }} · {{ size(selected.size) }}</p> }
+        @if (fileError()) { <p class="field-error" role="alert">{{ fileError() }}</p> }
+      }
+      <label>Titre <span class="required-mark" aria-hidden="true">*</span>
+        <input formControlName="title" maxlength="120" placeholder="Ex. Les composants Angular" required [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid">
+      </label>
+      <label>Description<textarea formControlName="description" rows="4" maxlength="1200" placeholder="Expliquez ce que contient le document."></textarea></label>
+      <div class="form-columns">
+        <label>Matière <span class="required-mark" aria-hidden="true">*</span><select formControlName="subject" required>
+          <option value="">Choisir une matière</option>@for (item of subjects; track item) { <option [value]="item">{{ item }}</option> }
+        </select></label>
+        <label>Type <span class="required-mark" aria-hidden="true">*</span><select formControlName="kind" required>
+          <option value="">Choisir un type</option>@for (item of kinds; track item) { <option [value]="item">{{ item }}</option> }
+        </select></label>
+      </div>
+      <label>Mots-clés<input formControlName="keywords" maxlength="330" aria-describedby="keywords-help" placeholder="Ex. Angular, composants, interfaces">
+        <span class="field-hint" id="keywords-help">Jusqu’à 10 mots-clés de 32 caractères, séparés par des virgules.</span>
+      </label>
+      <fieldset><legend>Visibilité</legend><div class="visibility-options">
+        <label><input type="radio" formControlName="visibility" value="private"><fl-icon name="lock" /><span><strong>Privé</strong><small>Accès limité à vous et aux amis choisis.</small></span></label>
+        <label><input type="radio" formControlName="visibility" value="public"><fl-icon name="globe" /><span><strong>Public</strong><small>Visible par tous dans l’exploration.</small></span></label>
+      </div></fieldset>
+      @if (previous() && form.controls.visibility.value !== previous()?.visibility) {
+        <p class="notice">Changer la visibilité retire les éventuels partages. Vous pourrez choisir de nouveaux bénéficiaires pour un document privé.</p>
+      }
+      @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+      @if (saving() && !id && progress() !== null) {
+        <div class="upload-progress" role="status">
+          <span>{{ progress() === 100 ? 'Vérification du fichier…' : 'Envoi en cours · ' + progress() + ' %' }}</span>
+          <progress aria-label="Progression de l’envoi" max="100" [value]="progress()"></progress>
+        </div>
+      }
+      <div class="actions"><button type="submit" class="button primary" [disabled]="saving()">
+        <fl-icon [name]="id ? 'check' : 'upload'" />{{ saving() ? 'Enregistrement…' : id ? 'Enregistrer' : 'Déposer la ressource' }}
+      </button><a class="button secondary" [routerLink]="id ? ['/ressources', id] : ['/mes-ressources']">Annuler</a></div>
+    </form>
+  }
+</div>

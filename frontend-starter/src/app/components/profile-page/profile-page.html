@@ -1,19 +1,20 @@
-<section class="card">
-  <h1>Mon profil</h1>
-  <button type="button" (click)="load()" [disabled]="loading() || saving()">Actualiser le profil</button>
-  @if (loading()) { <p role="status">Chargement…</p> }
-  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-  @if (success()) { <p role="status">{{ success() }}</p> }
-  @if (auth.currentUser(); as user) {
-    <p><b>{{ user.name }}</b><br />{{ user.email }}<br />Membre depuis {{ user.createdAt.slice(0, 10) }}</p>
-    <form [formGroup]="form" (ngSubmit)="save()">
-      <fieldset [disabled]="loading() || saving()">
-        <label>Nouveau nom<input formControlName="name" autocomplete="name" /></label>
-        @if (form.controls.name.touched && form.controls.name.invalid) {
-          <p class="error" role="alert">Saisissez un nom d'au moins 2 caractères.</p>
-        }
-        <button type="submit" [disabled]="loading() || saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
-      </fieldset>
-    </form>
+<div class="page-wrap narrow">
+  <header class="page-head"><p class="eyebrow">Compte</p><h1>Mon profil</h1>
+    <p>Choisissez le nom par lequel vos camarades pourront vous retrouver.</p>
+  </header>
+  @if (loading()) { <p class="empty-state" role="status">Chargement du profil…</p> }
+  @else if (auth.currentUser(); as user) {
+    <section class="panel">
+      <div class="file-summary"><span class="avatar large">{{ initials(user.name) }}</span><div><h2>{{ user.name }}</h2><p>{{ user.email }}</p></div></div>
+      <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+        <label>Nom public<input formControlName="name" maxlength="80" required></label>
+        @if (form.controls.name.touched && form.controls.name.invalid) { <p class="field-error">Saisissez un nom de 2 à 80 caractères.</p> }
+        @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+        @if (success()) { <p class="alert success" role="status">{{ success() }}</p> }
+        <div><button type="submit" class="button primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer mon profil' }}</button></div>
+      </form>
+    </section>
+  } @else {
+    <section class="empty-state"><p role="alert">{{ error() }}</p><button class="button secondary" (click)="load()">Réessayer</button></section>
   }
-</section>
+</div>

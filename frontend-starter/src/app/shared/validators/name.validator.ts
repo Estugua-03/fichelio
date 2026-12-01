@@ -1,6 +1,6 @@
-import { ValidatorFn } from '@angular/forms';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 
-/** Mongoose exige au moins deux caractères après trim(), même pour PUT /users/me. */
-export const nameValidator: ValidatorFn = (control) =>
-  typeof control.value === 'string' && control.value.trim().length >= 2
-    ? null : { name: true };
+export function nameValidator(control: AbstractControl): ValidationErrors | null {
+  const name = typeof control.value === 'string' ? control.value.trim() : '';
+  return name.length >= 2 && name.length <= 80 ? null : { invalidName: true };
+}

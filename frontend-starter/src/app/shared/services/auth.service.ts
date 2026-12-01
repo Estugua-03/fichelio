@@ -10,7 +10,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
 
   readonly currentUser = signal<User | null>(null);
-  readonly token = signal<string | null>(localStorage.getItem('gpc_token'));
+  readonly token = signal<string | null>(localStorage.getItem('fichelio_token'));
 
   login(email: string, password: string) {
     return this.http
@@ -43,13 +43,13 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem('gpc_token');
+    localStorage.removeItem('fichelio_token');
     this.token.set(null);
     this.currentUser.set(null);
   }
 
   private storeAuthentication(response: AuthResponse): void {
-    localStorage.setItem('gpc_token', response.token);
+    localStorage.setItem('fichelio_token', response.token);
     this.token.set(response.token);
     this.currentUser.set(response.user);
   }

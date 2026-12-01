@@ -1,0 +1,50 @@
+<div class="page-wrap landing">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="status-dot"></span> Bibliothèque collaborative étudiante</p>
+      <h1>Vos cours, <em>à portée de fiche.</em></h1>
+      <p>Retrouvez les fiches, cours et annales partagés par d’autres étudiants. Classez vos propres documents et partagez-les avec les camarades de votre choix.</p>
+      <div class="actions">
+        <a routerLink="/explorer" class="button primary"><fl-icon name="search" /> Explorer les ressources</a>
+        <a routerLink="/inscription" class="button secondary">Créer un compte <fl-icon name="arrow" /></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-grid"></div>
+      <span class="art-orbit orbit-outer"></span><span class="art-orbit orbit-inner"></span>
+      <fl-icon name="sparkle" class="art-star star-top" /><fl-icon name="sparkle" class="art-star star-bottom" />
+      <div class="art-sheet sheet-back"><span></span><i></i><i></i></div>
+      <div class="art-sheet sheet-middle"><span></span><i></i><i></i><i></i></div>
+      <div class="art-sheet sheet-front"><span><fl-icon name="file" /></span><i></i><i></i><i></i><b></b></div>
+      <div class="art-note art-folder"><fl-icon name="folder" /></div>
+      <div class="art-note art-bookmark"><fl-icon name="bookmark" /></div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="section-head">
+      <div><p class="eyebrow">La bibliothèque publique</p><h2>Dernières publications</h2></div>
+      <a routerLink="/explorer" class="text-link">Tout explorer <fl-icon name="arrow" /></a>
+    </div>
+    @if (recent.pending()) {
+      <p class="empty-state" role="status">Chargement des publications…</p>
+    } @else if (recent.error()) {
+      <div class="empty-state"><p role="alert">{{ recent.error() }}</p><button class="button secondary small" (click)="load()">Réessayer</button></div>
+    } @else if (recent.value(); as page) {
+      @if (page.items.length) {
+        <div class="resource-grid">@for (item of page.items; track item.id) { <fl-resource-card [resource]="item" /> }</div>
+      } @else {
+        <div class="empty-state"><fl-icon name="folder" /><p>Il n’y a pas encore de publication publique.</p></div>
+      }
+    }
+  </section>
+
+  <section class="landing-section">
+    <div class="section-head"><div><p class="eyebrow">Mode d’emploi</p><h2>Étudier à plusieurs</h2></div></div>
+    <div class="feature-grid">
+      <article><span class="icon-box"><fl-icon name="compass" /></span><h3>Explorer</h3><p>Trouvez un cours, une fiche ou une annale par matière, même sans compte.</p></article>
+      <article><span class="icon-box tint-blue"><fl-icon name="folder" /></span><h3>Classer</h3><p>Déposez un fichier et ajoutez des mots-clés pour le retrouver dans votre bibliothèque.</p></article>
+      <article><span class="icon-box tint-peach"><fl-icon name="people" /></span><h3>Partager</h3><p>Publiez pour tous ou donnez accès à un document privé aux amis de votre choix.</p></article>
+    </div>
+  </section>
+</div>

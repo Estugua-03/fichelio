@@ -22,7 +22,7 @@ export class RegisterPageComponent {
     name: new FormControl('', { nonNullable: true, validators: [nameValidator] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', {
-      nonNullable: true, validators: [Validators.required, Validators.minLength(8)],
+      nonNullable: true, validators: [Validators.required, Validators.minLength(8), control => new TextEncoder().encode(control.value).length <= 72 ? null : { tooManyBytes: true }],
     }),
   });
 
@@ -39,7 +39,7 @@ export class RegisterPageComponent {
     ).subscribe({
       next: () => {
         this.form.controls.password.reset();
-        void this.router.navigateByUrl('/profile');
+        void this.router.navigateByUrl('/accueil');
       },
       error: (error: unknown) => this.error.set(httpErrorMessage(error, 'Inscription impossible.')),
     });

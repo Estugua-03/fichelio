@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../shared/services/auth.service';
 import { httpErrorMessage } from '../../shared/utils/http-error-message';
+import { initials } from '../../shared/utils/library';
 import { nameValidator } from '../../shared/validators/name.validator';
 
 @Component({
@@ -12,6 +13,7 @@ import { nameValidator } from '../../shared/validators/name.validator';
   styleUrl: './profile-page.css',
 })
 export class ProfilePageComponent {
+  readonly initials = initials;
   readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   readonly loading = signal(false);
